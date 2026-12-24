@@ -1,0 +1,106 @@
+/*
+ * The styles that every page shares, before any class is added.
+ *
+ * `main.tsx` loads this file. It brings in the font (stored in the project, so it works
+ * offline), Tailwind, and the values of the design system.
+ */
+
+@import '@fontsource-variable/schibsted-grotesk';
+@import 'tailwindcss';
+@import './tokens.css';
+
+/*
+ * Digits of the same width, so that numbers stay aligned in a column.
+ *
+ * The font can do it (`tnum`), but it widens the punctuation too: "18:34" becomes
+ * "18 : 34". So we load the same file a second time, for the digits only. An old browser
+ * ignores the last line, and shows the normal digits.
+ */
+@font-face {
+  font-family: 'Schibsted Digits';
+  src: url('@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2')
+    format('woff2-variations');
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+30-39;
+  font-feature-settings: 'tnum';
+}
+
+/* These two replace the version of Tailwind, hence `!important`. */
+@utility tabular-nums {
+  font-family: 'Schibsted Digits', var(--font-sans);
+  font-variant-numeric: normal !important;
+}
+
+/* The width of a paragraph: under 70 characters. Tailwind's own value gives lines of 80. */
+@utility max-w-prose {
+  max-width: 34rem !important;
+}
+
+/* A low screen, such as a projector of 1280 x 720. The whole side menu must fit in it. */
+@custom-variant short (@media (height < 52rem));
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    /* Thin scroll bars in the colours of the page, in both themes. */
+    scrollbar-color: var(--color-line-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  table {
+    @apply tabular-nums;
+  }
+
+  /* Shown for the keyboard only, not for a click of the mouse. */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation-duration: 0s !important;
+      transition-duration: 0s !important;
+    }
+  }
+}
+
+/* On paper: a margin around the sheet, and the bars of the charts. Without the second
+   rule, a browser prints no background colour, so a bar would be invisible. */
+@page {
+  margin: 16mm;
+}
+
+@media print {
+  html {
+    print-color-adjust: exact;
+  }
+}

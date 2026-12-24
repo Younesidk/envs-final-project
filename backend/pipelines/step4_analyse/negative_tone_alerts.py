@@ -2,6 +2,9 @@
 
 Pipeline: step 4, *analyser les informations*. Course concept: *e-réputation*
 (Chapter 3, §2), noticing a crisis early enough to answer it.
+
+The frontend recognises the sentence written here to show it in English. When you change it,
+change it too in `frontend/src/language/backendText/alertSentences.ts`.
 """
 
 from collections import defaultdict

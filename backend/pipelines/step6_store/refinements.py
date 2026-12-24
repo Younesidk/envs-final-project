@@ -4,6 +4,9 @@ Pipeline: step 6, *stockage*, the loop back to step 1 (*définir les besoins*).
 
 Course concept: the process of veille is *itératif* (Chapter 2, §3.1.6). These are
 only suggestions: a human decides whether to edit the sheet.
+
+The frontend recognises the sentence written here to show it in English. When you change it,
+change it too in `frontend/src/language/backendText/alertSentences.ts`.
 """
 
 from sqlalchemy import select

@@ -9,6 +9,9 @@ Three rules of honesty guide the wording:
 - an alert that nobody has checked is announced as "non vérifiée", never told as
   a fact, and a rejected alert is not mentioned at all;
 - tone and credibility are presented as estimates.
+
+The frontend recognises these sentences to show them in English. When you change one,
+change it too in `frontend/src/language/backendText/briefSentences.ts`.
 """
 
 from backend.models import Alert, TermTrend

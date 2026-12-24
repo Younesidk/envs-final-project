@@ -55,6 +55,16 @@ def test_the_watch_sheet_lists_its_brands_and_sources(client, sheet):
     assert len(answer["sources"]) == 1 + len(sheet.press_feeds)
 
 
+def test_the_watch_sheet_also_has_its_texts_in_english(client, sheet):
+    answer = client.get("/api/watch-sheet").json()
+    assert answer["english"]["question"] == sheet.english.question
+
+
+def test_a_watch_sheet_without_english_texts_is_still_valid(client, sheet, monkeypatch):
+    monkeypatch.setattr(sheet, "english", None)
+    assert client.get("/api/watch-sheet").json()["english"] is None
+
+
 def test_the_overview_counts_only_the_requested_hours(client, sessions):
     save(sessions, make_item(minutes_ago=30), make_item(minutes_ago=90))
     assert client.get("/api/mentions/overview?hours=1").json()["item_count"] == 1

@@ -16,6 +16,17 @@ constraints:
   budget: "0 € : uniquement des sources publiques et gratuites"
   scope: "Données publiques, accessibles sans compte"
 
+# The same texts for a reader who chose English in the app. Change them together with the
+# French ones above. This part is optional: without it, the app shows the French texts.
+english:
+  title: "AI assistant monitoring"
+  decision_maker: "Product leadership at a technology company"
+  question: >-
+    Which AI assistants are gaining or losing public trust, and what new topics
+    are emerging around them?
+  budget: "€0: free public sources only"
+  scope: "Public data, no account needed"
+
 # ── What we look for ─────────────────────────────────────────────────────────
 # keywords:            one of these words is enough to match the brand.
 # ambiguous_keywords:  these words have other meanings (Claude is a first name,

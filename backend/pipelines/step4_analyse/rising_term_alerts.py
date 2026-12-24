@@ -6,6 +6,9 @@ Pipeline: step 4, *analyser les informations*. Course concept: *signaux faibles*
 One event makes many terms rise together. A breakdown gives "panne", "panne
 mondiale", "connexion impossible"... The analyst needs one alert, not ten. So we
 start with the strongest term and skip those that describe the same phenomenon.
+
+The frontend recognises the sentence written here to show it in English. When you change it,
+change it too in `frontend/src/language/backendText/alertSentences.ts`.
 """
 
 from dataclasses import dataclass

@@ -24,11 +24,13 @@ Rules for writing code: [AGENTS.md](AGENTS.md).
 
 ## Install (once)
 
-You need [uv](https://docs.astral.sh/uv/) and Docker Desktop.
+You need [uv](https://docs.astral.sh/uv/) (Python), [Bun](https://bun.sh) (the
+screens) and Docker Desktop.
 
 ```
 uv sync --extra tone
-docker compose up -d
+bun install --cwd frontend
+docker compose build
 ```
 
 Then copy `.env.example` to `.env` and replace `change-me` by a secret of your own:
@@ -39,16 +41,35 @@ of the presentation.
 
 ## Run
 
+There are two ways to start. Both show the screens on <http://127.0.0.1:5173>, and the API
+describes itself at <http://127.0.0.1:8000/docs>. They use the same ports, so choose one.
+
+**See the screens, with the data already collected.** Docker starts the database, the
+queue, the API and the frontend. Nothing new is collected or analysed:
+
 ```
-uv run python start.py
+docker compose up -d              # add --build after a change in the code
+docker compose down               # stops everything, and keeps the data
 ```
 
-Then open <http://127.0.0.1:8501>. The API describes itself at
-<http://127.0.0.1:8000/docs>. Press Ctrl+C to stop everything.
+**Run the whole pipeline live.** Docker starts only the database and the queue, and
+`start.py` starts the rest, including the collection and the analysis:
+
+```
+docker compose stop api frontend  # only if they are running
+docker compose up -d database kafka
+uv run python start.py            # Ctrl+C to stop
+```
+
+To change the screens and see each change at once, read
+[frontend/README.md](frontend/README.md).
 
 Rising terms need a few hours of history, so a live start shows none at first.
 
 ## Present without internet
+
+Everything in "Install" must be done before, while you have internet: the libraries,
+the tone model and the Docker images are then on your computer.
 
 A day or less before the presentation, save the last 24 hours of conversations
 (this takes about 15 minutes, and the file stays on your computer):
@@ -61,7 +82,7 @@ On the day, start with an empty database and replay the file:
 
 ```
 docker compose down --volumes     # deletes the collected data and the alerts!
-docker compose up -d
+docker compose up -d database kafka
 uv run python start.py --demo
 ```
 
@@ -76,7 +97,11 @@ per second: a full day (6,500 posts in our test) takes about 10 minutes.
 ```
 uv run pytest
 uv run ruff check .
+bun run --cwd frontend typecheck
+bun run --cwd frontend test
 ```
+
+The first two check the backend, the last two the frontend.
 
 ## Measure the quality of the tone model
 

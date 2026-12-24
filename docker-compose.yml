@@ -1,5 +1,8 @@
-# The two services the application relies on. Start them with:
-#   docker compose up -d
+# Everything the screens need: the database, the queue, the API and the frontend.
+#   docker compose up -d            start, then open http://127.0.0.1:5173
+#   docker compose up -d --build    the same, after a change in the code
+#
+# The collection and the analysis (steps 2, 3, 4 and 6) are not here: see README.md.
 services:
   # The waiting line between collection (step 2) and grouping (step 3).
   kafka:
@@ -37,6 +40,41 @@ services:
       POSTGRES_DB: veille
     volumes:
       - database-files:/var/lib/postgresql/data
+    # PostgreSQL needs a few seconds before it answers: the API waits for this test.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username veille --dbname veille"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # The API (FastAPI), with its documentation on http://127.0.0.1:8000/docs
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: veille-api
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Between containers, the address is the name of the service, with its own port.
+      VEILLE_DATABASE_URL: postgresql+psycopg://veille:veille@database:5432/veille
+    volumes:
+      # The watch sheet of the project folder. After a change: docker compose restart api
+      - ./config:/app/config:ro
+    depends_on:
+      database:
+        condition: service_healthy
+
+  # The screens, on http://127.0.0.1:5173
+  frontend:
+    build: ./frontend
+    container_name: veille-frontend
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      VEILLE_API_URL: http://api:8000
+    depends_on:
+      - api
 
 volumes:
   database-files:

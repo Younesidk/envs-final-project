@@ -1,0 +1,8 @@
+# What the image of the API may contain: everything is refused, except these lines.
+# So the posts of real people (data/) and the secrets (.env) can never enter it.
+*
+!pyproject.toml
+!uv.lock
+!config
+!backend
+**/__pycache__

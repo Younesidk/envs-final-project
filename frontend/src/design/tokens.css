@@ -1,0 +1,118 @@
+/*
+ * The values of the design system. DESIGN.md says what each one is for.
+ *
+ * Each name in `@theme` gives Tailwind classes: `--color-ink` gives `text-ink`, `bg-ink`
+ * and `border-ink`. A colour is written once, as `light-dark(light value, dark value)`:
+ * the browser picks one of the two with `color-scheme`, set at the end of this file.
+ *
+ * `static` keeps the variables that no class uses: the charts read them directly.
+ */
+
+@theme static {
+  /* `initial` removes the default values of Tailwind, so that only ours exist. */
+  --color-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+
+  /* Paper and ink */
+  --color-canvas: light-dark(#f6f6f5, #141413);
+  --color-surface: light-dark(#ffffff, #1b1b1a);
+  --color-raised: light-dark(#ececea, #282827);
+  --color-line: light-dark(rgb(26 26 24 / 10%), rgb(237 237 234 / 12%));
+  --color-line-strong: light-dark(rgb(26 26 24 / 50%), rgb(237 237 234 / 45%));
+  --color-ink: light-dark(#1a1a18, #ededea);
+  --color-ink-secondary: light-dark(#52524e, #b0b0ab);
+  --color-ink-muted: light-dark(#686863, #92928d);
+
+  /* The highlighter. Only `ui/Highlight.tsx` uses it. */
+  --color-highlight: light-dark(#ffe14d, #f2d03b);
+  --color-on-highlight: #1a1a18;
+
+  /* Tones. `on-tone` is the text written on the red and on the blue. */
+  --color-positive: light-dark(#1b5fae, #2a74c2);
+  --color-neutral-tone: light-dark(#c9cdd3, #4b525d);
+  --color-negative: light-dark(#c8402f, #cb4540);
+  --color-on-tone: #ffffff;
+
+  /* Brands, in the order of the watch sheet. The order keeps neighbours different for
+     colour-blind people: do not change it. */
+  --color-brand-1: light-dark(#257de0, #338ced);
+  --color-brand-2: light-dark(#f47230, #e76624);
+  --color-brand-3: light-dark(#00b894, #00a888);
+  --color-brand-4: light-dark(#f2a600, #d28e05);
+  --color-brand-5: light-dark(#ee7fac, #e24d8b);
+  --color-brand-6: light-dark(#008a17, #0aac23);
+  --color-brand-7: light-dark(#6a4ce2, #9887ef);
+  --color-brand-8: light-dark(#ec4647, #eb6263);
+
+  /* The veil behind the phone menu */
+  --color-veil: rgb(20 20 19 / 45%);
+
+  /* Type */
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.75rem;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.75rem;
+  --text-section--font-weight: 600;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.25rem;
+  --text-title--font-weight: 600;
+  --text-figure: 2rem;
+  --text-figure--line-height: 2.5rem;
+  --text-figure--font-weight: 500;
+
+  /* Shapes. The shadow is only for something that floats. */
+  --radius-tag: 4px;
+  --radius-control: 6px;
+  --radius-surface: 10px;
+  --shadow-floating: 0 8px 24px rgb(0 0 0 / 16%);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+@layer theme {
+  :root {
+    /* No choice: follow the theme of the computer. */
+    color-scheme: light dark;
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  /* On paper, always the light theme: white letters would be invisible. */
+  @media print {
+    :root,
+    :root[data-theme] {
+      color-scheme: light;
+      --color-canvas: #ffffff;
+    }
+  }
+
+  /* The title of a page is larger where there is room for it. */
+  @media (width >= 40rem) {
+    :root {
+      --text-title: 2rem;
+      --text-title--line-height: 2.5rem;
+    }
+  }
+}

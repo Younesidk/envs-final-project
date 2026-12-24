@@ -26,6 +26,17 @@ to read is not finished.
   comprehensions, no one-line tricks.
 - Add type hints to every function parameter and return value.
 
+### TypeScript (`frontend/`)
+The rules of this file apply there too, with the habits of the language:
+- Functions and variables in `camelCase`, components and types in `PascalCase`.
+- A `/** ... */` comment plays the part of the docstring, at the top of every file and
+  on every exported function.
+- Type every parameter. Never use `any`. The return type may be left out when it is
+  obvious, as for a component.
+- One component has one job. Follow [frontend/DESIGN.md](frontend/DESIGN.md) for
+  everything the user sees.
+- Use Bun only (`bun install`, `bun run`): no npm, no yarn, no second lock file.
+
 ### Documentation
 - **Every file** starts with a docstring that answers: What does this file do?
   Where does it sit in the pipeline? Which course concept does it apply
@@ -45,16 +56,17 @@ to read is not finished.
 ### Language
 - Code, comments and docs: simple English.
 - Course terms stay in French, as Pr Nacer wrote them (*signaux faibles*).
-- Every text of the Streamlit app is written in French (the default, with correct
-  accents) and in English, side by side: `say("Alertes", "Alerts")`. See
-  `frontend/components/language.py`.
-- What the backend writes for the user (alerts, briefs, errors): French.
+- Every text of the frontend is written in French (the default, with correct
+  accents) and in English, side by side: `say('Alertes', 'Alerts')`. See
+  `frontend/src/language/`.
+- What the backend writes for the user (alerts, briefs, errors): French. When you change
+  one of these sentences, change its English in `frontend/src/language/backendText/`.
 
 ## Rule number 2: respect the architecture
 
 - **MVC.** Models hold data, controllers answer HTTP requests, views display.
-  A controller contains no business logic. The Streamlit frontend talks only to
-  the API: it never imports `backend` and never opens the database.
+  A controller contains no business logic. The React frontend talks only to
+  the API, through `frontend/src/api/client.ts`: it never opens the database.
 - **One folder per course step** in `backend/pipelines/`. A step never imports
   code from another step (except the watch sheet of step 1, which drives them
   all). They communicate through the queue or the database.
@@ -69,7 +81,15 @@ to read is not finished.
 
 ## Rule number 4: test what you write
 
-- Tests live in `tests/` and are named as sentences:
-  `test_a_deleted_post_is_removed`.
-- Unit tests need no internet, no Docker and no AI model.
-- Run `uv run pytest` and `uv run ruff check .` before saying you are done.
+- Backend tests live in `tests/`, frontend tests in `frontend/tests/`. They are named
+  as sentences: `test_a_deleted_post_is_removed`, `'an unknown stored period is ignored'`.
+- Unit tests need no internet, no Docker and no AI model. Those of the frontend need no
+  API and no browser either.
+- Run these commands before saying you are done:
+
+```
+uv run pytest
+uv run ruff check .
+bun run --cwd frontend typecheck
+bun run --cwd frontend test
+```

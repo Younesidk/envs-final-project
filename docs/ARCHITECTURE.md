@@ -14,7 +14,7 @@
                               │ 4. Analyser   5. Diffuser   6. Stockage   │
                               └────────────────────┬──────────────────────┘
                                                    ▼
-                            FastAPI (controllers) ───HTTP───► Streamlit (views)
+                              FastAPI (controllers) ───HTTP───► React (views)
 ```
 
 Step 6 feeds step 1 and step 4: rejected terms are ignored from then on, and
@@ -29,6 +29,21 @@ confirmed terms are suggested as new keywords. So the process is a cycle.
 | **C**ontroller | `backend/controllers/` | Receives an HTTP request, calls the right function, returns a schema |
 
 `backend/schemas/` describes the JSON exchanged between controllers and views.
+`frontend/src/api/` describes the same JSON in TypeScript: change both together.
+
+## How the browser reaches the API
+
+```
+ browser ───► 127.0.0.1:5173 (frontend server) ───/api───► 127.0.0.1:8000 (FastAPI)
+```
+
+The frontend server gives the screens to the browser, and passes every request under
+`/api` on to the API. This is called a *proxy* (`frontend/server/apiProxy.ts`).
+
+Without it, the page would come from port 5173 and ask for data on port 8000. For a
+browser these are two different sites, and the API would have to allow the first one
+(CORS). With the proxy the browser knows one address only, so the API gives no
+permission to anybody, and other web sites cannot read it.
 
 ## Modules and their entry points
 
@@ -53,7 +68,8 @@ Each step exposes one class with a `run` method, exported by its `__init__.py`.
 | | `suggest_refinements(session) -> list[RefinementView]` | on request |
 
 Steps 2, 3, 4 and 6 start with `python -m backend.run_pipeline <name>`. Step 5 runs
-inside the API. `start.py` starts everything at once.
+inside the API. `start.py` starts everything at once. `docker compose up` starts only what
+the screens need: the database, the queue, the API and the frontend.
 
 ## HTTP API
 
