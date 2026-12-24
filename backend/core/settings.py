@@ -1,4 +1,4 @@
-"""Technical settings: where the database, the queue and the API live.
+"""Technical settings: where the database and the queue live.
 
 These values depend on the computer that runs the app, so they come from
 environment variables (or a `.env` file). What we *watch* is a different matter:
@@ -27,7 +27,6 @@ class Settings(BaseSettings):
     # because Windows first tries IPv6 for it and loses 2 seconds per connection.
     database_url: str = "postgresql+psycopg://veille:veille@127.0.0.1:5433/veille"
     kafka_servers: str = "127.0.0.1:9092"
-    api_url: str = "http://127.0.0.1:8000"
     author_code_secret: str = PUBLIC_AUTHOR_CODE_SECRET
     watch_sheet_path: Path = PROJECT_FOLDER / "config" / "watch_sheet.yaml"
 

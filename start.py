@@ -3,7 +3,11 @@
     uv run python start.py            live: posts and articles arrive now
     uv run python start.py --demo     offline: replays data/recording.jsonl
 
-Before the first start, run `docker compose up -d` (see README.md).
+Before the first start, follow the "Install" part of README.md. The database and the queue
+must be running, but not the API and the frontend of Docker, which use the same ports:
+
+    docker compose stop api frontend
+    docker compose up -d database kafka
 
 The application is made of several independent programs. We could open one
 terminal for each; this file simply starts them all together.
@@ -11,29 +15,27 @@ terminal for each; this file simply starts them all together.
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 PYTHON = sys.executable
 PIPELINE = [PYTHON, "-m", "backend.run_pipeline"]
 
-# "headless" stops Streamlit from asking for an e-mail address at its first start.
-# It would wait for an answer that nobody can type here.
-# The address 127.0.0.1 keeps the screens on this computer, closed to the network.
-STREAMLIT_OPTIONS = [
-    *["--server.address", "127.0.0.1"],
-    *["--server.port", "8501"],
-    *["--server.headless", "true"],
-]
+PROJECT_FOLDER = Path(__file__).resolve().parent
+FRONTEND_FOLDER = PROJECT_FOLDER / "frontend"
+INSTALL_COMMAND = "bun install --cwd frontend"
+# The port is chosen in frontend/vite.config.ts.
+SCREENS_ADDRESS = "http://127.0.0.1:5173"
 
-# These programs run in both modes.
+# These programs run in both modes. `main` adds the screens and step 2.
 PERMANENT_PROGRAMS = {
     "Step 3, group": [*PIPELINE, "group"],
     "Step 4, analyse": [*PIPELINE, "analyse"],
     "Step 6, store": [*PIPELINE, "store"],
     "API": [PYTHON, "-m", "uvicorn", "backend.main:app", "--port", "8000"],
-    "Screens": [PYTHON, "-m", "streamlit", "run", "frontend/app.py", *STREAMLIT_OPTIONS],
 }
 SECONDS_BETWEEN_CHECKS = 1
 SECONDS_TO_FINISH_CLEANLY = 15
@@ -42,7 +44,14 @@ SECONDS_TO_FINISH_CLEANLY = 15
 def main() -> None:
     """Start every program, watch them, and stop them all at the end."""
     is_demo = read_demo_option()
+    bun = shutil.which("bun")
+    missing_part = describe_missing_part(bun, FRONTEND_FOLDER)
+    if missing_part is not None:
+        sys.exit(missing_part)
+
     commands = dict(PERMANENT_PROGRAMS)
+    # "start" builds the screens from their source files, then serves them.
+    commands["Screens"] = [bun, "run", f"--cwd={FRONTEND_FOLDER}", "start"]
     if is_demo:
         commands["Step 2, replay"] = [*PIPELINE, "replay"]
     else:
@@ -52,7 +61,8 @@ def main() -> None:
     programs = {
         name: subprocess.Popen(command, env=environment) for name, command in commands.items()
     }
-    print("\nOpen http://127.0.0.1:8501 in your browser. Press Ctrl+C here to stop.\n")
+    print(f"\nIn a few seconds, open {SCREENS_ADDRESS} in your browser.")
+    print("Press Ctrl+C here to stop.\n")
 
     try:
         watch(programs)
@@ -69,11 +79,31 @@ def read_demo_option() -> bool:
     return parser.parse_args().demo
 
 
+def describe_missing_part(bun: str | None, frontend_folder: Path) -> str | None:
+    """Say what must be installed before the screens can start, or None if all is ready.
+
+    `bun` is the full path of the program Bun, or None when it is not installed. We
+    check before starting anything: the other programs would run for nothing.
+    """
+    if bun is None:
+        return (
+            "Bun is not installed, and the screens need it.\n"
+            "Install it from https://bun.sh, open a new terminal, then type:\n"
+            f"    {INSTALL_COMMAND}"
+        )
+    if not (frontend_folder / "node_modules").is_dir():
+        return (
+            "The libraries of the screens are not installed. In the project folder, type:\n"
+            f"    {INSTALL_COMMAND}"
+        )
+    return None
+
+
 def build_environment(is_demo: bool) -> dict[str, str]:
     """Return the environment variables given to every program."""
     environment = dict(os.environ)
-    # Lets Python find the `backend` and `frontend` folders from any program.
-    environment["PYTHONPATH"] = os.path.dirname(os.path.abspath(__file__))
+    # Lets Python find the `backend` folder from any program.
+    environment["PYTHONPATH"] = str(PROJECT_FOLDER)
     # French accents would otherwise be damaged in some Windows terminals.
     environment["PYTHONUTF8"] = "1"
     if is_demo:

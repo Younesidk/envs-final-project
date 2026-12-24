@@ -1,0 +1,4 @@
+# `bun test` runs this file first: it gives the tests a browser page without a browser.
+[test]
+root = "./tests"
+preload = ["./tests/setup.ts"]

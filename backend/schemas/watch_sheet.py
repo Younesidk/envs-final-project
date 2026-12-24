@@ -12,6 +12,16 @@ class SourceView(BaseModel):
     reputation: int
 
 
+class EnglishTextsView(BaseModel):
+    """The texts of the research plan in English."""
+
+    title: str
+    decision_maker: str
+    question: str
+    budget: str
+    scope: str
+
+
 class WatchSheetView(BaseModel):
     """What the user needs to see of the research plan."""
 
@@ -20,6 +30,7 @@ class WatchSheetView(BaseModel):
     question: str
     budget: str
     scope: str
+    english: EnglishTextsView | None  # None when the watch sheet has no English texts
     brands: list[str]
     watch_types: list[str]
     sources: list[SourceView]

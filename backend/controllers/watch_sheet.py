@@ -4,7 +4,7 @@ from fastapi import APIRouter
 
 from backend.controllers.dependencies import CurrentWatchSheet
 from backend.pipelines.step1_define_needs import WatchSheet
-from backend.schemas.watch_sheet import SourceView, WatchSheetView
+from backend.schemas.watch_sheet import EnglishTextsView, SourceView, WatchSheetView
 
 router = APIRouter(tags=["Étape 1 : définir les besoins"])
 
@@ -18,10 +18,17 @@ def read_watch_sheet(sheet: CurrentWatchSheet) -> WatchSheetView:
         question=sheet.question,
         budget=sheet.constraints.budget,
         scope=sheet.constraints.scope,
+        english=_read_english_texts(sheet),
         brands=[brand.name for brand in sheet.brands],
         watch_types=list(sheet.watch_types),
         sources=_list_sources(sheet),
     )
+
+
+def _read_english_texts(sheet: WatchSheet) -> EnglishTextsView | None:
+    if sheet.english is None:
+        return None
+    return EnglishTextsView(**sheet.english.model_dump())
 
 
 def _list_sources(sheet: WatchSheet) -> list[SourceView]:

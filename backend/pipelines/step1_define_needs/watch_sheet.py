@@ -29,6 +29,16 @@ class Constraints(SheetSection):
     scope: str
 
 
+class EnglishTexts(SheetSection):
+    """The texts of the research plan, for a reader who chose English in the app."""
+
+    title: str
+    decision_maker: str
+    question: str
+    budget: str
+    scope: str
+
+
 class Brand(SheetSection):
     """One brand to follow, and the words that reveal it."""
 
@@ -81,6 +91,8 @@ class WatchSheet(SheetSection):
     decision_maker: str
     question: str
     constraints: Constraints
+    # Optional: without it, an English reader sees the French texts.
+    english: EnglishTexts | None = None
     brands: list[Brand] = Field(min_length=1)
     context_words: list[str]
     watch_types: dict[str, list[str]]
