@@ -1,0 +1,63 @@
+# Project description and dependencies, read by uv (https://docs.astral.sh/uv/).
+# Install everything with:  uv sync --extra tone
+[project]
+name = "veille-numerique"
+version = "0.1.0"
+description = "Veille numérique en temps réel sur les assistants IA (projet ENVS)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # Backend: API and database
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.4",
+    "pyyaml>=6.0",
+    # Step 2: collection
+    "confluent-kafka>=2.6",
+    "websockets>=13",
+    "httpx>=0.27",
+    "feedparser>=6.0",
+    # Step 4: analysis
+    "networkx>=3.3",
+    # Step 5: printable brief
+    "fpdf2>=2.8",
+    # Frontend
+    "streamlit>=1.40",
+    "plotly>=5.24",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+# The tone (sentiment) model is large, so it is optional: the rest of the app
+# can be read, tested and developed without it.
+tone = ["torch>=2.6", "transformers>=4.48,<5", "sentencepiece>=0.2", "protobuf>=5"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.uv]
+package = false
+
+# Use the smaller CPU-only build of PyTorch: no graphics card is needed.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# D1xx makes a missing docstring an error: see rule number 1 in AGENTS.md.
+select = ["E", "F", "I", "N", "B", "UP", "ANN", "D100", "D101", "D102", "D103", "D104", "C901"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN", "D"]

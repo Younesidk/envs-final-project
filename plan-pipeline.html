@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veille pipeline: macro plan</title>
+<style>
+:root{
+  --fg:var(--foreground,#1b2430); --dim:var(--muted-foreground,#5b6675); --line:var(--border,#d5dbe3);
+  --box:var(--card,#f6f8fa); --a:var(--chart-1,#2563a8); --b:var(--chart-2,#0f766e); --c:var(--chart-3,#b45309); --r:var(--radius,8px);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.5 var(--font-sans,system-ui,sans-serif)}
+.wrap{max-width:860px;margin:0 auto}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--dim);font-size:13px;margin-bottom:14px}
+.stage{display:grid;grid-template-columns:114px 1fr;gap:0 16px}
+.rail{position:relative;text-align:right;padding:14px 16px 0 0;border-right:3px solid var(--k);font-size:13px;font-weight:600;color:var(--k)}
+.rail small{display:block;font-weight:400;color:var(--dim);line-height:1.35}
+.rail::after{content:attr(data-n);position:absolute;right:-15px;top:12px;width:27px;height:27px;border-radius:50%;background:var(--k);color:var(--background,#fff);display:grid;place-items:center;font-size:13px}
+.d{--k:var(--a)} .i{--k:var(--b)} .k{--k:var(--c)}
+.body{padding:0 0 14px 8px}
+.card{border:1px solid var(--line);border-radius:var(--r);background:var(--box);padding:12px 16px}
+h3{font-size:16px;margin:0 0 4px;line-height:1.35}
+p{margin:0}
+ul{margin:4px 0 0;padding-left:18px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:13px}
+.meta b{display:block;font-weight:600}
+.meta span{color:var(--dim)}
+.out{font-size:13px;color:var(--dim);padding:8px 0 0 16px}
+.out b{color:var(--fg);font-weight:600}
+.loop{border:1px dashed var(--c);border-radius:var(--r);padding:12px 16px;margin:2px 0 14px 138px}
+.guard{border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+@media(max-width:560px){
+  .stage{grid-template-columns:18px 1fr;gap:0 14px}
+  .rail{padding:0;font-size:0}.rail small{display:none}
+  .meta{grid-template-columns:1fr}.loop{margin-left:32px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="key"><span>Left: what the content has become (Chap. 3 §1.1)</span><span>Numbers: the six course steps (Chap. 2 §3)</span></div>
+
+<section class="stage d"><div class="rail" data-n="1">Question<small>before any data</small></div><div class="body">
+<div class="card"><h3>Définir les besoins</h3>
+<p>Write the watch sheet: who decides, what they need to know, which brands and keywords to follow, and the limits (cost 0, public data only).</p>
+<div class="meta"><div><b>Course applied</b><span>Plan de recherche, veille concurrentielle and technologique, "proactive" level of Jain</span></div><div><b>Built as</b><span>One editable config file that drives every later step</span></div></div></div>
+<div class="out">Passes on: <b>topics, keywords, languages, alert thresholds</b></div>
+</div></section>
+
+<section class="stage d"><div class="rail" data-n="2">Donnée<small>raw messages</small></div><div class="body">
+<div class="card"><h3>Collecter les sources d'informations</h3>
+<ul><li><b>Bluesky live stream:</b> informal source, public posts as they are published</li><li><b>Press RSS feeds:</b> formal source, to confirm or contradict the posts</li></ul>
+<div class="meta"><div><b>Course applied</b><span>Sources externes, formelles / informelles, information blanche</span></div><div><b>Built as</b><span>Two Python collectors writing to a Kafka queue</span></div></div></div>
+<div class="out">Passes on: <b>text, date, language, link, source type</b></div>
+</div></section>
+
+<section class="stage i"><div class="rail" data-n="3">Information<small>organised, given a context</small></div><div class="body">
+<div class="card"><h3>Regrouper les informations</h3>
+<p>Keep only on-topic items, remove duplicates and spam, replace author IDs with a code, then file each item by brand, theme, language and formal / informal.</p>
+<div class="meta"><div><b>Course applied</b><span>Regrouper (two types), curation by agrégation, fighting surcharge d'informations</span></div><div><b>Built as</b><span>Python worker reading Kafka, writing to PostgreSQL</span></div></div></div>
+<div class="out">Passes on: <b>a clean, classified set of items</b></div>
+</div></section>
+
+<section class="stage k"><div class="rail" data-n="4">Connaissance<small>what it means</small></div><div class="body">
+<div class="card"><h3>Analyser les informations</h3>
+<ul><li><b>Check:</b> score each source on fiabilité, réputation, objectivité, exactitude, actualité</li><li><b>Measure:</b> mentions, share of voice, positive / neutral / negative tone</li><li><b>Detect:</b> terms rising well above their usual level (signaux faibles)</li><li><b>Map:</b> who replies to whom, as a directed graph G = (V, E)</li></ul>
+<div class="meta"><div><b>Course applied</b><span>Vérifier les sources, e-réputation, élévation, graphe orienté (n = |V|, m = |E|)</span></div><div><b>Built as</b><span>Multilingual sentiment model, trend statistics, NetworkX</span></div></div></div>
+<div class="out">Passes on: <b>indicators and alert candidates, each linked to its evidence</b></div>
+</div></section>
+
+<section class="stage k"><div class="rail" data-n="5">Résultats<small>ready to act on</small></div><div class="body">
+<div class="card"><h3>Diffuser l'information</h3>
+<ul><li><b>Dashboard:</b> volumes, tone, rising topics, graph, timeline</li><li><b>Alerts:</b> an analyst marks each one confirmed or rejected</li><li><b>One-page brief:</b> printable, for the decision-maker</li></ul>
+<div class="meta"><div><b>Course applied</b><span>Forme électronique and forme papier, distillation, chronologie, visualisation</span></div><div><b>Built as</b><span>Streamlit app in French, PDF export</span></div></div></div>
+<div class="out">Passes on: <b>a human decision, plus the confirmed / rejected alerts</b></div>
+</div></section>
+
+<section class="stage k"><div class="rail" data-n="6">Mémoire<small>reused next time</small></div><div class="body">
+<div class="card"><h3>Stockage de l'information</h3>
+<p>Archive indicators, briefs and analyst verdicts. Raw posts expire after a short period, and posts deleted by their author are removed.</p>
+<div class="meta"><div><b>Course applied</b><span>Results useful for a future veille, steps renewed continuously (itératives)</span></div><div><b>Built as</b><span>PostgreSQL history tables with an expiry rule</span></div></div></div>
+</div></section>
+
+<div class="loop"><b>Back to step 1.</b> Rejected alerts and newly found terms refine the keywords and thresholds. This makes it a cycle, as in Thiétart's model, and not a one-way line.</div>
+
+<div class="guard"><b>Applies to every step (Chap. 1 §7 and Algerian law 18-07):</b> public data only, no profiling of individuals, short excerpts that link to the original post, and no copying of whole databases.</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# The two services the application relies on. Start them with:
+#   docker compose up -d
+services:
+  # The waiting line between collection (step 2) and grouping (step 3).
+  kafka:
+    image: apache/kafka:4.0.0
+    container_name: veille-kafka
+    ports:
+      - "127.0.0.1:9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      # Raw posts still contain author identifiers, so they are kept one day only.
+      # Kafka deletes whole files, never single messages, so we also ask it to
+      # start a new file every hour. Otherwise a file could live for a week.
+      KAFKA_LOG_RETENTION_HOURS: 24
+      KAFKA_LOG_ROLL_HOURS: 1
+
+  # The database that holds grouped items, indicators, alerts and briefs.
+  database:
+    image: postgres:17
+    container_name: veille-database
+    ports:
+      # 5433 on your computer, because 5432 is often used by another PostgreSQL.
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: veille
+      POSTGRES_PASSWORD: veille
+      POSTGRES_DB: veille
+    volumes:
+      - database-files:/var/lib/postgresql/data
+
+volumes:
+  database-files:

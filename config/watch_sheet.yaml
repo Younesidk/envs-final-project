@@ -1,0 +1,97 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# STEP 1: DÉFINIR LES BESOINS  (course: Chapter 2, §3.1.1)
+#
+# This is the "plan de recherche". It says who needs to know what, and it drives
+# every later step. To watch another subject, edit this file: no code to change.
+# ─────────────────────────────────────────────────────────────────────────────
+
+title: "Veille sur les assistants IA"
+decision_maker: "Direction produit d'une entreprise du numérique"
+question: >-
+  Quels assistants IA gagnent ou perdent la confiance du public, et quels
+  nouveaux sujets émergent autour d'eux ?
+
+# Constraints of the research plan ("contraintes : délais, coûts").
+constraints:
+  budget: "0 € : uniquement des sources publiques et gratuites"
+  scope: "Données publiques, accessibles sans compte"
+
+# ── What we look for ─────────────────────────────────────────────────────────
+# keywords:            one of these words is enough to match the brand.
+# ambiguous_keywords:  these words have other meanings (Claude is a first name,
+#                      Mistral is a wind), so they only count when the text also
+#                      contains one of the context_words below.
+brands:
+  - name: "ChatGPT"
+    keywords: ["chatgpt", "openai", "gpt-4", "gpt-4o", "gpt-5"]
+    ambiguous_keywords: []
+  - name: "Claude"
+    keywords: ["claude ai", "claude code", "anthropic"]
+    ambiguous_keywords: ["claude"]
+  - name: "Gemini"
+    keywords: ["google gemini", "gemini ai", "gemini pro", "deepmind"]
+    ambiguous_keywords: ["gemini"]
+  - name: "Mistral"
+    keywords: ["mistral ai", "le chat mistral"]
+    ambiguous_keywords: ["mistral"]
+  - name: "Copilot"
+    keywords: ["microsoft copilot", "github copilot"]
+    ambiguous_keywords: ["copilot"]
+  - name: "Grok"
+    keywords: ["xai grok", "grok ai"]
+    ambiguous_keywords: ["grok"]
+
+context_words:
+  ["ai", "ia", "llm", "llms", "chatbot", "chatbots", "chatgpt", "openai",
+   "anthropic", "model", "models", "modèle", "modèles", "prompt", "prompts", "intelligence artificielle", "artificial intelligence",
+   "assistant", "agent", "agents", "microsoft", "google", "code", "coding"]
+
+# ── How we classify it ("types de veille", Chapter 2, §1.4) ──────────────────
+# An item gets the type whose words appear most often in its text.
+watch_types:
+  technologique: ["model", "modèle", "benchmark", "release", "api", "code",
+                  "open source", "feature", "update", "version", "agent"]
+  concurrentielle: ["competitor", "concurrent", "market", "marché", "funding",
+                    "acquisition", "investors", "revenue", "valuation", "partnership"]
+  commerciale: ["price", "prix", "subscription", "abonnement", "customer",
+                "client", "pay", "free", "gratuit", "bug", "support", "plan"]
+  sociétale: ["law", "loi", "copyright", "privacy", "job", "emploi", "ethics",
+              "éthique", "school", "école", "regulation", "climate", "art"]
+default_watch_type: "sociétale"
+
+# ── Where we look ("collecter les sources d'informations", §3.1.2) ───────────
+# reliability and reputation are the team's own starting marks, from 1 to 5.
+# They are a judgement, not a measurement: discuss them and change them.
+social_source:
+  name: "Bluesky"
+  url: "wss://jetstream2.us-east.bsky.network/subscribe"
+  reliability: 2
+  reputation: 2
+
+press_feeds:
+  - { name: "Le Monde Pixels", url: "https://www.lemonde.fr/pixels/rss_full.xml", reliability: 5, reputation: 5 }
+  - { name: "Numerama", url: "https://www.numerama.com/feed/", reliability: 4, reputation: 4 }
+  - { name: "01net", url: "https://www.01net.com/feed/", reliability: 4, reputation: 4 }
+  - { name: "Siècle Digital", url: "https://siecledigital.fr/feed/", reliability: 4, reputation: 3 }
+  - { name: "ActuIA", url: "https://www.actuia.com/feed/", reliability: 4, reputation: 3 }
+  - { name: "Algérie Eco", url: "https://www.algerie-eco.com/feed/", reliability: 3, reputation: 3 }
+  - { name: "TechCrunch", url: "https://techcrunch.com/category/artificial-intelligence/feed/", reliability: 4, reputation: 5 }
+  - { name: "The Verge", url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", reliability: 4, reputation: 5 }
+  - { name: "Ars Technica", url: "https://feeds.arstechnica.com/arstechnica/technology-lab", reliability: 5, reputation: 5 }
+
+# ── Noise filters (step 3) ───────────────────────────────────────────────────
+noise:
+  minimum_characters: 20
+  maximum_hashtags: 6
+
+# ── When to raise an alert (step 4) ──────────────────────────────────────────
+alerts:
+  recent_minutes: 60            # "now" is the last hour...
+  usual_minutes: 1440           # ...compared with the 24 hours before it.
+  minimum_mentions: 8           # Below this, a rise is probably chance.
+  rising_ratio: 3.0             # 3 times more often than usual.
+  negative_share_percent: 60    # Share of negative items that is worrying.
+
+# ── How long we keep things (step 6) ─────────────────────────────────────────
+storage:
+  keep_items_days: 30           # Raw texts expire; the indicators are kept.

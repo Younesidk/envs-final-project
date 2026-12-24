@@ -1,0 +1,8 @@
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+# Real posts written by real people: never publish them.
+data/*.jsonl
+data/*.csv
