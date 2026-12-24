@@ -10,6 +10,7 @@ import streamlit as st
 
 from frontend.components.colours import current_colours
 from frontend.components.formatting import THIN_SPACE
+from frontend.components.language import say
 
 CHART_FONT_SIZE = 15
 # Hides the tool bar that Plotly shows above a chart: nobody needs it here.
@@ -24,7 +25,7 @@ def show_chart(title: str, explanation: str, figure: go.Figure, table: pd.DataFr
     st.subheader(title)
     st.caption(explanation)
     st.plotly_chart(figure, config=PLOTLY_OPTIONS, key=f"chart {title}", alt=title)
-    with st.popover("Voir les chiffres", key=f"table {title}"):
+    with st.popover(say("Voir les chiffres", "See the numbers"), key=f"table {title}"):
         st.dataframe(table, hide_index=True)
 
 
@@ -35,8 +36,8 @@ def apply_common_style(figure: go.Figure, height: int) -> None:
         height=height,
         margin={"l": 0, "r": 20, "t": 10, "b": 0},
         font={"size": CHART_FONT_SIZE, "color": colours.text},
-        # Decimal separator, then thousands separator: 1 234,5.
-        separators=f",{THIN_SPACE}",
+        # Decimal separator, then thousands separator: 1 234,5 or 1,234.5.
+        separators=say(f",{THIN_SPACE}", ".,"),
         legend={
             "orientation": "h",
             "x": 0,

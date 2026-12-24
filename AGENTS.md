@@ -45,7 +45,10 @@ to read is not finished.
 ### Language
 - Code, comments and docs: simple English.
 - Course terms stay in French, as Pr Nacer wrote them (*signaux faibles*).
-- Everything the user of the app sees: French, with correct accents.
+- Every text of the Streamlit app is written in French (the default, with correct
+  accents) and in English, side by side: `say("Alertes", "Alerts")`. See
+  `frontend/components/language.py`.
+- What the backend writes for the user (alerts, briefs, errors): French.
 
 ## Rule number 2: respect the architecture
 

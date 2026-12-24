@@ -25,7 +25,7 @@ confirmed terms are suggested as new keywords. So the process is a cycle.
 | Letter | Folder | Job |
 |---|---|---|
 | **M**odel | `backend/models/` and `backend/pipelines/` | The data, and the work done on it |
-| **V**iew | `frontend/` | Shows the data, in French. Knows only the API |
+| **V**iew | `frontend/` | Shows the data, in French or English. Knows only the API |
 | **C**ontroller | `backend/controllers/` | Receives an HTTP request, calls the right function, returns a schema |
 
 `backend/schemas/` describes the JSON exchanged between controllers and views.

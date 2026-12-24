@@ -9,7 +9,8 @@ from frontend.api_client import JsonObject
 from frontend.components.chart_block import apply_common_style, height_for_rows
 from frontend.components.colours import current_colours
 from frontend.components.formatting import format_number
-from frontend.components.labels import CREDIBILITY_CRITERIA_LABELS
+from frontend.components.labels import CREDIBILITY_CRITERIA_LABELS, label_of_criterion
+from frontend.components.language import say
 
 LOWEST_MARK = 1
 HIGHEST_MARK = 5
@@ -31,7 +32,7 @@ def credibility_chart(sources: list[JsonObject]) -> go.Figure:
 
     figure = go.Figure()
     figure.add_heatmap(
-        x=list(CREDIBILITY_CRITERIA_LABELS.values()),
+        x=[label_of_criterion(name) for name in CREDIBILITY_CRITERIA_LABELS],
         y=[source["source_name"] for source in sources],
         z=marks,
         text=mark_texts,
@@ -45,7 +46,8 @@ def credibility_chart(sources: list[JsonObject]) -> go.Figure:
         xgap=3,
         ygap=3,
         showscale=False,
-        hovertemplate="%{y}, %{x} : %{text} sur 5<extra></extra>",
+        hovertemplate=say("%{y}, %{x} : %{text} sur 5", "%{y}, %{x}: %{text} out of 5")
+        + "<extra></extra>",
     )
     apply_common_style(figure, height_for_rows(len(sources)))
     figure.update_xaxes(side="top", showgrid=False)

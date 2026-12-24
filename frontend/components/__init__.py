@@ -1,1 +1,1 @@
-"""Pieces shared by several pages: charts, colours, French labels and formatting."""
+"""Pieces shared by several pages: charts, colours, language, labels and formatting."""

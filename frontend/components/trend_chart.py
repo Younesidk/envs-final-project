@@ -11,6 +11,7 @@ from frontend.api_client import JsonObject
 from frontend.components.chart_block import apply_common_style
 from frontend.components.colours import current_colours
 from frontend.components.formatting import format_number
+from frontend.components.language import say
 
 PIXELS_PER_TERM = 52
 PIXELS_FOR_AXIS_AND_LEGEND = 100
@@ -25,13 +26,19 @@ def trend_chart(trends: list[JsonObject]) -> go.Figure:
     figure = go.Figure()
     recent_counts = [trend["recent_count"] for trend in trends]
     usual_counts = [trend["usual_count"] for trend in trends]
-    _add_bars(figure, "Maintenant", terms, recent_counts, colours.accent, decimals=0)
+    now, usually = say("Maintenant", "Now"), say("D'habitude", "Usually")
+    _add_bars(figure, now, terms, recent_counts, colours.accent, decimals=0)
     # The usual level is an average, so it is not a whole number.
-    _add_bars(figure, "D'habitude", terms, usual_counts, colours.muted, decimals=1)
+    _add_bars(figure, usually, terms, usual_counts, colours.muted, decimals=1)
 
     figure.update_layout(barmode="group", bargap=0.3, bargroupgap=0.1)
     apply_common_style(figure, len(terms) * PIXELS_PER_TERM + PIXELS_FOR_AXIS_AND_LEGEND)
-    figure.update_xaxes(title_text="Nombre d'auteurs et d'articles qui emploient le terme")
+    figure.update_xaxes(
+        title_text=say(
+            "Nombre d'auteurs et d'articles qui emploient le terme",
+            "Number of authors and articles that use the term",
+        )
+    )
     # First row at the top. "category" keeps a term such as "2027" as a word.
     figure.update_yaxes(autorange="reversed", showgrid=False, type="category", ticksuffix="  ")
     return figure
@@ -54,5 +61,5 @@ def _add_bars(
         text=[format_number(count, decimals) for count in counts],
         textposition="outside",
         cliponaxis=False,
-        hovertemplate="%{y} : %{text}",
+        hovertemplate=say("%{y} : %{text}", "%{y}: %{text}"),
     )

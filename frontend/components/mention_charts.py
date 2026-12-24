@@ -16,7 +16,8 @@ from frontend.components.formatting import (
     format_percent,
     share_in_percent,
 )
-from frontend.components.labels import TONE_LABELS, label_of_watch_type
+from frontend.components.labels import label_of_tone, label_of_watch_type
+from frontend.components.language import say
 
 TIMELINE_HEIGHT = 380
 MILLISECONDS_PER_MINUTE = 60_000
@@ -60,8 +61,10 @@ def mentions_over_time_chart(
     first_moment, last_moment = time_range
     # The time of day means nothing when one bar is a whole day.
     is_daily = slice_minutes >= MINUTES_PER_DAY
+    daily_title = say("Jour", "Day")
+    hourly_title = say("Date et heure (Alger)", "Date and time (Algiers)")
     figure.update_xaxes(
-        title_text="Jour" if is_daily else "Date et heure (Alger)",
+        title_text=daily_title if is_daily else hourly_title,
         range=[_without_timezone(first_moment), _without_timezone(last_moment)],
         showgrid=False,
         showline=True,
@@ -69,7 +72,11 @@ def mentions_over_time_chart(
         tickformat="%d/%m" if is_daily else "%d/%m<br>%H:%M",
         hoverformat="%d/%m/%Y" if is_daily else "%d/%m/%Y %H:%M",
     )
-    figure.update_yaxes(title_text="Nombre de mentions", rangemode="tozero", tickformat=",")
+    figure.update_yaxes(
+        title_text=say("Nombre de mentions", "Number of mentions"),
+        rangemode="tozero",
+        tickformat=",",
+    )
     return figure
 
 
@@ -90,9 +97,14 @@ def share_of_voice_chart(shares: list[JsonObject], brand_colours: dict[str, str]
         textposition="outside",
         cliponaxis=False,
         customdata=[format_number(share["mention_count"]) for share in shares],
-        hovertemplate="%{y} : %{text} (%{customdata} mentions)<extra></extra>",
+        hovertemplate=say("%{y} : %{text}", "%{y}: %{text}")
+        + " (%{customdata} mentions)<extra></extra>",
     )
-    _finish_horizontal_bars(figure, row_count=len(brands), axis_title="Part des mentions (%)")
+    _finish_horizontal_bars(
+        figure,
+        row_count=len(brands),
+        axis_title=say("Part des mentions (%)", "Share of mentions (%)"),
+    )
     # Leave room on the right for the label of the longest bar.
     figure.update_xaxes(range=[0, max(percents, default=0) * 1.2])
     return figure
@@ -114,7 +126,9 @@ def tone_chart(brand_tones: list[JsonObject]) -> go.Figure:
 
     figure.update_layout(barmode="stack")
     _finish_horizontal_bars(
-        figure, row_count=len(brand_tones), axis_title="Part des publications analysées (%)"
+        figure,
+        row_count=len(brand_tones),
+        axis_title=say("Part des publications analysées (%)", "Share of analysed publications (%)"),
     )
     figure.update_xaxes(range=[0, 100])
     return figure
@@ -133,10 +147,14 @@ def _add_tone_segments(
         percent = share_in_percent(count, total)
         rows.append(f"{brand_tone['brand']} ({format_number(total)})")
         percents.append(percent)
-        hover_texts.append(f"{format_percent(percent)}, soit {format_number(count)} publications")
+        shown_count = format_number(count)
+        hover_texts.append(
+            f"{format_percent(percent)}, "
+            + say(f"soit {shown_count} publications", f"or {shown_count} publications")
+        )
 
     figure.add_bar(
-        name=TONE_LABELS[tone],
+        name=label_of_tone(tone),
         orientation="h",
         x=percents,
         y=rows,
@@ -148,7 +166,7 @@ def _add_tone_segments(
         textangle=0,
         insidetextfont={"color": label_colour},
         customdata=hover_texts,
-        hovertemplate="%{y} : %{customdata}",
+        hovertemplate=say("%{y} : %{customdata}", "%{y}: %{customdata}"),
     )
 
 
@@ -167,9 +185,14 @@ def watch_types_chart(watch_types: list[JsonObject]) -> go.Figure:
         text=[format_number(count) for count in counts],
         textposition="outside",
         cliponaxis=False,
-        hovertemplate="%{y} : %{text} publications<extra></extra>",
+        hovertemplate=say("%{y} : %{text} publications", "%{y}: %{text} publications")
+        + "<extra></extra>",
     )
-    _finish_horizontal_bars(figure, row_count=len(counts), axis_title="Nombre de publications")
+    _finish_horizontal_bars(
+        figure,
+        row_count=len(counts),
+        axis_title=say("Nombre de publications", "Number of publications"),
+    )
     figure.update_xaxes(range=[0, max(counts, default=0) * 1.2])
     return figure
 

@@ -8,6 +8,8 @@ from collections.abc import Callable
 
 import streamlit as st
 
+from frontend.components.language import say
+
 AUTO_REFRESH_KEY = "auto_refresh"
 REFRESH_EVERY_SECONDS = 30
 
@@ -15,11 +17,14 @@ REFRESH_EVERY_SECONDS = 30
 def show_refresh_switch(is_used_by_page: bool) -> None:
     """Draw the switch. Like the period, it is greyed out where it has no effect."""
     st.toggle(
-        "Actualisation automatique",
+        say("Actualisation automatique", "Automatic refresh"),
         value=True,
         key=AUTO_REFRESH_KEY,
         disabled=not is_used_by_page,
-        help=f"Recharge les chiffres toutes les {REFRESH_EVERY_SECONDS} secondes.",
+        help=say(
+            f"Recharge les chiffres toutes les {REFRESH_EVERY_SECONDS} secondes.",
+            f"Reloads the figures every {REFRESH_EVERY_SECONDS} seconds.",
+        ),
     )
 
 

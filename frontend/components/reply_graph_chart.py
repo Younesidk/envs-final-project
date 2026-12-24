@@ -14,6 +14,7 @@ from frontend.api_client import JsonObject
 from frontend.components.chart_block import CHART_FONT_SIZE, apply_common_style
 from frontend.components.colours import current_colours
 from frontend.components.formatting import format_number
+from frontend.components.language import say
 
 GRAPH_HEIGHT = 640
 SMALLEST_POINT = 12
@@ -130,9 +131,11 @@ def _add_points(
             ]
             for node in nodes
         ],
-        hovertemplate=(
+        hovertemplate=say(
             "Auteur %{customdata[0]}<br>Réponses reçues : %{customdata[1]}"
-            "<br>Réponses envoyées : %{customdata[2]}<extra></extra>"
+            "<br>Réponses envoyées : %{customdata[2]}<extra></extra>",
+            "Author %{customdata[0]}<br>Replies received: %{customdata[1]}"
+            "<br>Replies sent: %{customdata[2]}<extra></extra>",
         ),
     )
 

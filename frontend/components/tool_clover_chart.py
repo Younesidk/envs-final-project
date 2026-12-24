@@ -11,6 +11,7 @@ import plotly.graph_objects as go
 
 from frontend.components.chart_block import apply_common_style
 from frontend.components.colours import current_colours
+from frontend.components.language import say
 
 CLOVER_HEIGHT = 660
 CIRCLE_RADIUS = 1.5
@@ -23,7 +24,8 @@ CENTRE_SIZE = 16
 class PlacedText:
     """A text and the position of its centre, in the unit of the drawing."""
 
-    text: str
+    french: str
+    english: str
     x: float
     y: float
 
@@ -32,25 +34,30 @@ class PlacedText:
 CIRCLE_CENTRES = [(-0.87, 0.5), (0.87, 0.5), (0.0, -1.0)]
 
 FUNCTION_NAMES = [
-    PlacedText("Collecte", x=-1.3, y=1.5),
-    PlacedText("Analyse", x=1.3, y=1.5),
-    PlacedText("Diffusion", x=0.0, y=-2.2),
+    PlacedText("Collecte", "Collection", x=-1.3, y=1.5),
+    PlacedText("Analyse", "Analysis", x=1.3, y=1.5),
+    PlacedText("Diffusion", "Sharing", x=0.0, y=-2.2),
 ]
 
 TOOL_NAMES = [
     # One function
-    PlacedText("Moteurs de<br>recherche", x=-1.6, y=0.95),
-    PlacedText("Agents de<br>recherche", x=-1.75, y=0.3),
-    PlacedText("Extraction de<br>connaissances", x=1.6, y=0.95),
-    PlacedText("Text mining", x=1.75, y=0.3),
-    PlacedText("Newsletters<br>Wikis<br>Blogs", x=0.0, y=-1.65),
+    PlacedText("Moteurs de<br>recherche", "Search<br>engines", x=-1.6, y=0.95),
+    PlacedText("Agents de<br>recherche", "Search<br>agents", x=-1.75, y=0.3),
+    PlacedText("Extraction de<br>connaissances", "Knowledge<br>extraction", x=1.6, y=0.95),
+    PlacedText("Text mining", "Text mining", x=1.75, y=0.3),
+    PlacedText("Newsletters<br>Wikis<br>Blogs", "Newsletters<br>Wikis<br>Blogs", x=0.0, y=-1.65),
     # Two functions
-    PlacedText("Classification<br>automatique", x=0.0, y=1.15),
-    PlacedText("RSS", x=-0.92, y=-0.52),
-    PlacedText("Visualisation", x=0.92, y=-0.52),
+    PlacedText("Classification<br>automatique", "Automatic<br>classification", x=0.0, y=1.15),
+    PlacedText("RSS", "RSS", x=-0.92, y=-0.52),
+    PlacedText("Visualisation", "Visualisation", x=0.92, y=-0.52),
 ]
 
-CENTRE_TEXT = PlacedText("<b>Progiciel<br>de veille :<br>cette application</b>", x=0.0, y=0.05)
+CENTRE_TEXT = PlacedText(
+    "<b>Progiciel<br>de veille :<br>cette application</b>",
+    "<b>Full watch<br>software:<br>this app</b>",
+    x=0.0,
+    y=0.05,
+)
 
 
 def tool_clover_chart() -> go.Figure:
@@ -87,7 +94,7 @@ def _add_circle(figure: go.Figure, centre_x: float, centre_y: float) -> None:
 def _write_texts(figure: go.Figure, texts: list[PlacedText], font_size: int) -> None:
     for placed_text in texts:
         figure.add_annotation(
-            text=placed_text.text,
+            text=say(placed_text.french, placed_text.english),
             x=placed_text.x,
             y=placed_text.y,
             showarrow=False,

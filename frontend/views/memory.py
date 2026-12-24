@@ -15,7 +15,8 @@ from frontend.api_client import JsonObject
 from frontend.components.chart_block import show_chart
 from frontend.components.colours import load_brand_colours
 from frontend.components.formatting import LOCAL_TIMEZONE, format_day
-from frontend.components.labels import SOURCE_TYPE_LABELS, TONE_LABELS
+from frontend.components.labels import label_of_source_type, label_of_tone
+from frontend.components.language import say
 from frontend.components.mention_charts import (
     MINUTES_PER_DAY,
     mentions_over_time_chart,
@@ -23,31 +24,46 @@ from frontend.components.mention_charts import (
 )
 from frontend.components.messages import friendly_api_errors
 
-HISTORY_LENGTHS = {30: "30 jours", 90: "3 mois", 365: "1 an"}
+# Number of days, then its name in French and in English.
+HISTORY_LENGTHS = {
+    30: ("30 jours", "30 days"),
+    90: ("3 mois", "3 months"),
+    365: ("1 an", "1 year"),
+}
 TONE_COUNT_NAMES = ("positive_count", "neutral_count", "negative_count")
 
 
 def show() -> None:
     """Draw the page."""
-    st.title("Mémoire de la veille")
+    st.title(say("Mémoire de la veille", "Memory of the watch"))
     st.write(
-        "Les textes des publications expirent après la durée fixée dans la fiche de veille. "
-        "Seuls les totaux par jour sont gardés longtemps : ils servent de point de comparaison "
-        "pour une prochaine veille."
+        say(
+            "Les textes des publications expirent après la durée fixée dans la fiche de "
+            "veille. Seuls les totaux par jour sont gardés longtemps : ils servent de point "
+            "de comparaison pour une prochaine veille.",
+            "The texts of the publications expire after the time set in the watch sheet. Only "
+            "the daily totals are kept for long: a future watch can compare itself with them.",
+        )
     )
     days = st.segmented_control(
-        "Historique",
+        say("Historique", "History"),
         options=list(HISTORY_LENGTHS),
         default=30,
         required=True,
-        format_func=HISTORY_LENGTHS.get,
+        format_func=lambda days: say(*HISTORY_LENGTHS[days]),
+        # With a key, the choice survives a change of language.
+        key="history_days",
     )
     with friendly_api_errors():
         indicators = api_client.get_history(days)
         if not indicators:
             st.info(
-                "Aucune donnée pour cette période : aucun jour n'est encore archivé. "
-                "L'archivage est fait par l'étape 6 du traitement."
+                say(
+                    "Aucune donnée pour cette période : aucun jour n'est encore archivé. "
+                    "L'archivage est fait par l'étape 6 du traitement.",
+                    "No data for this period: no day has been archived yet. Step 6 of the "
+                    "pipeline does the archiving.",
+                )
             )
             return
         _show_daily_mentions(indicators, days)
@@ -60,8 +76,14 @@ def _show_daily_mentions(indicators: list[JsonObject], days: int) -> None:
     today = datetime.now(LOCAL_TIMEZONE).date()
     end_of_today = datetime.combine(today + timedelta(days=1), time.min)
     show_chart(
-        "Nombre de mentions archivées par jour et par marque",
-        "Sources formelles et informelles réunies. Le tableau les distingue.",
+        say(
+            "Nombre de mentions archivées par jour et par marque",
+            "Number of archived mentions per day and per brand",
+        ),
+        say(
+            "Sources formelles et informelles réunies. Le tableau les distingue.",
+            "Formal and informal sources together. The table separates them.",
+        ),
         mentions_over_time_chart(
             _add_up_mentions(indicators),
             load_brand_colours(),
@@ -75,15 +97,18 @@ def _show_daily_mentions(indicators: list[JsonObject], days: int) -> None:
 def _show_archived_tone(indicators: list[JsonObject]) -> None:
     brand_tones = _add_up_tones(indicators)
     show_chart(
-        "Tonalité archivée par marque",
-        "Sur tout l'historique choisi. Entre parenthèses : nombre de publications analysées.",
+        say("Tonalité archivée par marque", "Archived tone per brand"),
+        say(
+            "Sur tout l'historique choisi. Entre parenthèses : nombre de publications analysées.",
+            "Over the whole chosen history. In brackets: number of analysed publications.",
+        ),
         tone_chart(brand_tones),
         pd.DataFrame(
             {
-                "Marque": [tone["brand"] for tone in brand_tones],
-                TONE_LABELS["negative"]: [tone["negative_count"] for tone in brand_tones],
-                TONE_LABELS["neutral"]: [tone["neutral_count"] for tone in brand_tones],
-                TONE_LABELS["positive"]: [tone["positive_count"] for tone in brand_tones],
+                say("Marque", "Brand"): [tone["brand"] for tone in brand_tones],
+                label_of_tone("negative"): [tone["negative_count"] for tone in brand_tones],
+                label_of_tone("neutral"): [tone["neutral_count"] for tone in brand_tones],
+                label_of_tone("positive"): [tone["positive_count"] for tone in brand_tones],
             }
         ),
     )
@@ -117,12 +142,14 @@ def _add_up_tones(indicators: list[JsonObject]) -> list[JsonObject]:
 def _build_history_table(indicators: list[JsonObject]) -> pd.DataFrame:
     return pd.DataFrame(
         {
-            "Jour": [format_day(date.fromisoformat(row["day"])) for row in indicators],
-            "Marque": [row["brand"] for row in indicators],
-            "Type de source": [SOURCE_TYPE_LABELS[row["source_type"]] for row in indicators],
+            say("Jour", "Day"): [format_day(date.fromisoformat(row["day"])) for row in indicators],
+            say("Marque", "Brand"): [row["brand"] for row in indicators],
+            say("Type de source", "Source type"): [
+                label_of_source_type(row["source_type"]) for row in indicators
+            ],
             "Mentions": [row["mention_count"] for row in indicators],
-            TONE_LABELS["positive"]: [row["positive_count"] for row in indicators],
-            TONE_LABELS["neutral"]: [row["neutral_count"] for row in indicators],
-            TONE_LABELS["negative"]: [row["negative_count"] for row in indicators],
+            label_of_tone("positive"): [row["positive_count"] for row in indicators],
+            label_of_tone("neutral"): [row["neutral_count"] for row in indicators],
+            label_of_tone("negative"): [row["negative_count"] for row in indicators],
         }
     )

@@ -23,7 +23,8 @@ from frontend.components.formatting import (
     read_api_time,
     share_in_percent,
 )
-from frontend.components.labels import TONE_LABELS, label_of_watch_type
+from frontend.components.labels import label_of_source_type, label_of_tone, label_of_watch_type
+from frontend.components.language import say, show_french_content_notice
 from frontend.components.live_refresh import draw_with_refresh
 from frontend.components.mention_charts import (
     mentions_over_time_chart,
@@ -37,7 +38,7 @@ from frontend.components.period import selected_period
 
 def show() -> None:
     """Draw the page."""
-    st.title("Vue d'ensemble")
+    st.title(say("Vue d'ensemble", "Overview"))
     with friendly_api_errors():
         _show_research_plan(api_client.get_watch_sheet())
         draw_with_refresh(_show_indicators)
@@ -47,8 +48,12 @@ def _show_research_plan(watch_sheet: JsonObject) -> None:
     """Remind everyone of the question: indicators only make sense next to it."""
     with st.container(border=True):
         st.subheader(keep_punctuation_attached(watch_sheet["question"]))
-        st.write(f"**Décideur :** {watch_sheet['decision_maker']}")
-        st.caption(f"Budget : {watch_sheet['budget']}  \nPérimètre : {watch_sheet['scope']}")
+        st.write(say("**Décideur :** ", "**Decision-maker:** ") + watch_sheet["decision_maker"])
+        budget = say("Budget : ", "Budget: ") + watch_sheet["budget"]
+        scope = say("Périmètre : ", "Scope: ") + watch_sheet["scope"]
+        # Two spaces before the line break: this is how Markdown starts a new line.
+        st.caption(f"{budget}  \n{scope}")
+        show_french_content_notice("Watch sheet")
 
 
 def _show_indicators() -> None:
@@ -83,23 +88,39 @@ def _show_key_figures(overview: JsonObject) -> None:
     credibility = overview["average_credibility"]
 
     items, negative, trust, alerts, latest = st.columns(5)
-    items.metric("Publications collectées", format_number(overview["item_count"]))
+    items.metric(
+        say("Publications collectées", "Collected publications"),
+        format_number(overview["item_count"]),
+    )
     negative.metric(
-        "Tonalité négative",
-        format_percent(negative_share) if analysed_count else "Non analysée",
-        help="Part des publications analysées dont le ton est négatif.",
+        say("Tonalité négative", "Negative tone"),
+        format_percent(negative_share) if analysed_count else say("Non analysée", "Not analysed"),
+        help=say(
+            "Part des publications analysées dont le ton est négatif.",
+            "Share of the analysed publications that have a negative tone.",
+        ),
     )
     trust.metric(
-        "Crédibilité moyenne",
-        "Non estimée" if credibility is None else f"{format_number(credibility)}/100",
-        help="Estimation par des règles simples. Voir la page Sources.",
+        say("Crédibilité moyenne", "Average credibility"),
+        say("Non estimée", "Not estimated")
+        if credibility is None
+        else f"{format_number(credibility)}/100",
+        help=say(
+            "Estimation par des règles simples. Voir la page Sources.",
+            "Estimate made by simple rules. See the Sources page.",
+        ),
     )
-    alerts.metric("Alertes à vérifier", format_number(overview["pending_alert_count"]))
-    latest.metric("Dernière publication", format_elapsed_time(overview["last_item_published_at"]))
+    alerts.metric(
+        say("Alertes à vérifier", "Alerts to check"), format_number(overview["pending_alert_count"])
+    )
+    latest.metric(
+        say("Dernière publication", "Latest publication"),
+        format_elapsed_time(overview["last_item_published_at"]),
+    )
 
     if overview["not_analysed_count"]:
         waiting = format_count(overview["not_analysed_count"], "publication", "publications")
-        st.caption(f"En attente d'analyse : {waiting}.")
+        st.caption(say(f"En attente d'analyse : {waiting}.", f"Waiting for analysis: {waiting}."))
 
 
 def _show_timeline() -> None:
@@ -113,8 +134,14 @@ def _show_timeline() -> None:
 
     now = datetime.now(LOCAL_TIMEZONE)
     show_chart(
-        "Nombre de mentions par marque au fil du temps",
-        "Une publication qui cite deux marques compte pour chacune des deux.",
+        say(
+            "Nombre de mentions par marque au fil du temps",
+            "Number of mentions per brand over time",
+        ),
+        say(
+            "Une publication qui cite deux marques compte pour chacune des deux.",
+            "A publication that names two brands counts for both of them.",
+        ),
         mentions_over_time_chart(
             moments_by_brand,
             load_brand_colours(),
@@ -124,11 +151,11 @@ def _show_timeline() -> None:
         ),
         pd.DataFrame(
             {
-                "Début": [
+                say("Début", "Start"): [
                     read_api_time(point["slice_start"]).strftime("%d/%m/%Y %H:%M")
                     for point in points
                 ],
-                "Marque": [point["brand"] for point in points],
+                say("Marque", "Brand"): [point["brand"] for point in points],
                 "Mentions": [point["mention_count"] for point in points],
             }
         ),
@@ -138,14 +165,19 @@ def _show_timeline() -> None:
 def _show_share_of_voice(hours: int) -> None:
     shares = api_client.get_share_of_voice(hours)
     show_chart(
-        "Part de voix de chaque marque",
-        "Part de la conversation : mentions de la marque sur le total des mentions.",
+        say("Part de voix de chaque marque", "Share of voice of each brand"),
+        say(
+            "Part de la conversation : mentions de la marque sur le total des mentions.",
+            "Share of the conversation: mentions of the brand out of all mentions.",
+        ),
         share_of_voice_chart(shares, load_brand_colours()),
         pd.DataFrame(
             {
-                "Marque": [share["brand"] for share in shares],
+                say("Marque", "Brand"): [share["brand"] for share in shares],
                 "Mentions": [share["mention_count"] for share in shares],
-                "Part de voix": [format_percent(share["share_percent"]) for share in shares],
+                say("Part de voix", "Share of voice"): [
+                    format_percent(share["share_percent"]) for share in shares
+                ],
             }
         ),
     )
@@ -154,16 +186,20 @@ def _show_share_of_voice(hours: int) -> None:
 def _show_tone(hours: int) -> None:
     brand_tones = api_client.get_tone_by_brand(hours)
     show_chart(
-        "Tonalité des publications par marque",
-        "E-réputation, estimée par un modèle de langue. Entre parenthèses : "
-        "nombre de publications analysées.",
+        say("Tonalité des publications par marque", "Tone of the publications per brand"),
+        say(
+            "E-réputation, estimée par un modèle de langue. Entre parenthèses : "
+            "nombre de publications analysées.",
+            "E-reputation, estimated by a language model. In brackets: number of analysed "
+            "publications.",
+        ),
         tone_chart(brand_tones),
         pd.DataFrame(
             {
-                "Marque": [tone["brand"] for tone in brand_tones],
-                TONE_LABELS["negative"]: [tone["negative_count"] for tone in brand_tones],
-                TONE_LABELS["neutral"]: [tone["neutral_count"] for tone in brand_tones],
-                TONE_LABELS["positive"]: [tone["positive_count"] for tone in brand_tones],
+                say("Marque", "Brand"): [tone["brand"] for tone in brand_tones],
+                label_of_tone("negative"): [tone["negative_count"] for tone in brand_tones],
+                label_of_tone("neutral"): [tone["neutral_count"] for tone in brand_tones],
+                label_of_tone("positive"): [tone["positive_count"] for tone in brand_tones],
             }
         ),
     )
@@ -172,13 +208,21 @@ def _show_tone(hours: int) -> None:
 def _show_watch_types(hours: int) -> None:
     watch_types = api_client.get_watch_types(hours)
     show_chart(
-        "Nombre de publications par type de veille",
-        "Classement automatique d'après les mots de la fiche de veille. Sans aucun mot reconnu, "
-        "une publication va dans le type par défaut de la fiche.",
+        say(
+            "Nombre de publications par type de veille", "Number of publications per type of watch"
+        ),
+        say(
+            "Classement automatique d'après les mots de la fiche de veille. Sans aucun mot "
+            "reconnu, une publication va dans le type par défaut de la fiche.",
+            "Sorted automatically with the words of the watch sheet. A publication without any "
+            "known word goes to the default type of the sheet.",
+        ),
         watch_types_chart(watch_types),
         pd.DataFrame(
             {
-                "Type de veille": [label_of_watch_type(row["watch_type"]) for row in watch_types],
+                say("Type de veille", "Type of watch"): [
+                    label_of_watch_type(row["watch_type"]) for row in watch_types
+                ],
                 "Publications": [row["item_count"] for row in watch_types],
             }
         ),
@@ -187,20 +231,24 @@ def _show_watch_types(hours: int) -> None:
 
 def _show_formal_and_informal(overview: JsonObject) -> None:
     """Show two numbers: a chart would add nothing to a comparison of two values."""
-    st.subheader("Sources formelles et informelles")
-    st.caption("La presse sert à confirmer ou à contredire ce que disent les réseaux sociaux.")
+    st.subheader(say("Sources formelles et informelles", "Formal and informal sources"))
+    st.caption(
+        say(
+            "La presse sert à confirmer ou à contredire ce que disent les réseaux sociaux.",
+            "The press helps to confirm or contradict what social networks say.",
+        )
+    )
 
     formal, informal = st.columns(2)
-    _show_source_type_share(formal, "Formelles (presse)", overview["formal_count"], overview)
-    _show_source_type_share(
-        informal, "Informelles (réseau social)", overview["informal_count"], overview
-    )
+    _show_source_type_share(formal, "formal", overview)
+    _show_source_type_share(informal, "informal", overview)
 
 
 def _show_source_type_share(
-    column: st.delta_generator.DeltaGenerator, label: str, count: int, overview: JsonObject
+    column: st.delta_generator.DeltaGenerator, source_type: str, overview: JsonObject
 ) -> None:
+    count = overview[f"{source_type}_count"]
     share = share_in_percent(count, overview["item_count"])
     with column.container(border=True):
-        st.metric(label, format_percent(share))
+        st.metric(label_of_source_type(source_type), format_percent(share))
         st.caption(format_count(count, "publication", "publications"))
